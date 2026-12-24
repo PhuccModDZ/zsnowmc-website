@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản trị Admin — DroidGlass</title>
+  <meta name="description" content="Trang quản trị dành riêng cho Admin đăng tải, chỉnh sửa và đồng bộ danh sách ứng dụng Android.">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/admin.css">
+</head>
+<body data-page="admin">
+  <div id="site-header"></div>
+
+  <main class="container">
+    <!-- ================================================================
+         PHẦN 1: MÀN HÌNH ĐĂNG NHẬP ADMIN
+         ================================================================ -->
+    <section id="login-section" class="login-wrap">
+      <div class="glass-panel login-card">
+        <div class="login-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+        </div>
+        <h1>Đăng nhập Quản trị viên</h1>
+        <p>Khu vực riêng dành cho Admin đăng tải, chỉnh sửa và quản lý kho ứng dụng Android.</p>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-username">Tài khoản Admin</label>
+            <input type="text" id="login-username" class="input-glass" placeholder="Nhập tên đăng nhập (mặc định: admin)" required autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label for="login-password">Mật khẩu</label>
+            <input type="password" id="login-password" class="input-glass" placeholder="Nhập mật khẩu (mặc định: ADMIN2026)" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px">Mở bảng điều khiển Admin</button>
+        </form>
+        <p class="form-hint" style="margin-top:14px;text-align:center">
+          Mẹo: Sửa tài khoản mặc định tại file <span class="code-inline">js/config.js</span> trước khi up lên GitHub.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         PHẦN 2: BẢNG ĐIỀU KHIỂN ADMIN (CHỈ HIỆN SAU KHI ĐĂNG NHẬP)
+         ================================================================ -->
+    <section id="dashboard-section" class="is-hidden">
+      <div class="glass-panel admin-header">
+        <div>
+          <h1>Admin Control Panel</h1>
+          <p>Thêm, sửa, xóa ứng dụng và xuất/đồng bộ <span class="code-inline">data/apps.json</span> lên GitHub.</p>
+        </div>
+        <div class="admin-header-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-new-app">+ Thêm ứng dụng</button>
+          <button type="button" class="btn btn-success btn-sm" id="btn-sync-github">Đồng bộ GitHub</button>
+          <button type="button" class="btn btn-glass btn-sm" id="btn-export-json">Xuất apps.json</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-logout">Đăng xuất</button>
+        </div>
+      </div>
+
+      <!-- Thẻ thống kê -->
+      <div class="admin-stats">
+        <div class="glass-card admin-stat-card">
+          <span>Tổng ứng dụng / file</span>
+          <strong id="adm-stat-total">0</strong>
+        </div>
+        <div class="glass-card admin-stat-card">
+          <span>Đang ghim nổi bật</span>
+          <strong id="adm-stat-featured">0</strong>
+        </div>
+        <div class="glass-card admin-stat-card">
+          <span>Số danh mục</span>
+          <strong id="adm-stat-cats">0</strong>
+        </div>
+        <div class="glass-card admin-stat-card">
+          <span>Trạng thái dữ liệu</span>
+          <strong id="adm-stat-draft" style="font-size:1.1rem">—</strong>
+        </div>
+      </div>
+
+      <!-- Cảnh báo nếu có thay đổi chưa đồng bộ lên GitHub -->
+      <div id="draft-banner" class="info-banner warn is-hidden">
+        Bạn đang có thay đổi lưu tạm trên trình duyệt này. Để <strong>tất cả người truy cập</strong> đều thấy ứng dụng mới, hãy bấm <strong>Xuất apps.json</strong> rồi thay thế file <span class="code-inline">data/apps.json</span> trên GitHub (hoặc bấm <strong>Đồng bộ GitHub</strong> nếu đã cấu hình Token).
+        <button type="button" class="btn btn-glass btn-sm" id="btn-reset-local" style="margin-left:10px;vertical-align:middle">Hủy bản nháp</button>
+      </div>
+
+      <!-- Thanh chuyển Tab -->
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab is-active" data-tab="list">Danh sách file</button>
+        <button type="button" class="admin-tab" data-tab="editor">Thêm / Đăng tải</button>
+        <button type="button" class="admin-tab" data-tab="settings">Cài đặt &amp; GitHub</button>
+      </div>
+
+      <!-- TAB 1: DANH SÁCH ỨNG DỤNG -->
+      <div id="pane-list" class="glass-panel admin-panel-box admin-tab-pane">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+          <h2 style="font-size:1.1rem">Quản lý kho ứng dụng</h2>
+          <label class="btn btn-glass btn-sm" style="cursor:pointer">
+            Nhập file JSON sao lưu
+            <input type="file" id="import-json-input" accept=".json,application/json" style="display:none">
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Ứng dụng</th>
+                <th>Danh mục</th>
+                <th>Phiên bản</th>
+                <th>Dung lượng</th>
+                <th>Hiển thị</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="admin-apps-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: FORM THÊM / SỬA / UPLOAD FILE -->
+      <div id="pane-editor" class="glass-panel admin-panel-box admin-tab-pane is-hidden">
+        <h2 id="form-heading" style="font-size:1.2rem;margin-bottom:16px">Thêm ứng dụng / file mới</h2>
+
+        <div class="info-banner">
+          Mẹo up file dung lượng lớn trên Vercel miễn phí: hãy chọn file bên dưới để web tự đọc <strong>tên file &amp; dung lượng</strong>, sau đó tải file APK thật lên <strong>Google Drive / GitHub Releases / MediaFire / Pixeldrain</strong> và dán link tải vào ô <strong>Link tải chính</strong>.
+        </div>
+
+        <!-- Khu vực chọn file local tự đọc dung lượng -->
+        <div class="file-dropzone" style="margin-bottom:18px">
+          <div>
+            <strong>Chọn file từ thiết bị để tự điền thông tin (.apk, .xapk, .zip...)</strong>
+            <span id="local-file-info">Chưa chọn file nào.</span>
+          </div>
+          <label class="btn btn-glass btn-sm" style="cursor:pointer">
+            Chọn file...
+            <input type="file" id="local-file-picker" style="display:none">
+          </label>
+        </div>
+
+        <form id="app-editor-form">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="f-name">Tên ứng dụng / file *</label>
+              <input type="text" id="f-name" class="input-glass" placeholder="Ví dụ: Nova Launcher Prime" required>
+            </div>
+            <div class="form-group">
+              <label for="f-category">Danh mục *</label>
+              <select id="f-category" class="select-glass"></select>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="f-version">Phiên bản</label>
+              <input type="text" id="f-version" class="input-glass" placeholder="8.0.18">
+            </div>
+            <div class="form-group">
+              <label for="f-size">Dung lượng</label>
+              <input type="text" id="f-size" class="input-glass" placeholder="14.2 MB">
+            </div>
+            <div class="form-group">
+              <label for="f-android">Yêu cầu Android</label>
+              <input type="text" id="f-android" class="input-glass" value="Android 8.0+">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="f-download-url">Link tải chính (APK / Drive / GitHub Releases) *</label>
+              <input type="url" id="f-download-url" class="input-glass" placeholder="https://..." required>
+            </div>
+            <div class="form-group">
+              <label for="f-mirror-url">Link tải dự phòng (không bắt buộc)</label>
+              <input type="url" id="f-mirror-url" class="input-glass" placeholder="https://...">
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="f-developer">Nhà phát triển / Nguồn</label>
+              <input type="text" id="f-developer" class="input-glass" placeholder="TeslaCoil Software">
+            </div>
+            <div class="form-group">
+              <label for="f-badge">Nhãn nổi bật (ngắn gọn)</label>
+              <input type="text" id="f-badge" class="input-glass" placeholder="Mới / Hot / Nổi bật">
+            </div>
+            <div class="form-group">
+              <label for="f-emoji">Biểu tượng Emoji</label>
+              <input type="text" id="f-emoji" class="input-glass" value="📱" maxlength="4">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="f-icon-bg">Màu nền biểu tượng</label>
+              <select id="f-icon-bg" class="select-glass"></select>
+            </div>
+            <div class="form-group">
+              <label for="f-icon-url">Link ảnh Icon (nếu có sẽ ưu tiên hơn Emoji)</label>
+              <input type="url" id="f-icon-url" class="input-glass" placeholder="https://.../icon.png">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="f-short-desc">Mô tả ngắn (hiện trên thẻ ở trang chủ)</label>
+            <input type="text" id="f-short-desc" class="input-glass" placeholder="Một câu ngắn gọn mô tả công dụng chính...">
+          </div>
+
+          <div class="form-group">
+            <label for="f-desc">Mô tả chi tiết (hiện ở trang Chi tiết)</label>
+            <textarea id="f-desc" class="textarea-glass" rows="4" placeholder="Nhập các tính năng chính, lưu ý khi cài đặt..."></textarea>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="f-changelog">Ghi chú cập nhật (Changelog)</label>
+              <input type="text" id="f-changelog" class="input-glass" placeholder="Sửa lỗi, tăng hiệu năng...">
+            </div>
+            <div class="form-group">
+              <label for="f-tags">Từ khóa (cách nhau bằng dấu phẩy)</label>
+              <input type="text" id="f-tags" class="input-glass" placeholder="Tiện ích, Nhẹ máy, Không quảng cáo">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-row">
+              <input type="checkbox" id="f-featured">
+              Ghim ứng dụng này ở mục <strong>Ứng dụng nổi bật</strong> trên trang chủ
+            </label>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+            <button type="submit" class="btn btn-primary">Lưu ứng dụng</button>
+            <button type="button" class="btn btn-glass" id="btn-cancel-edit">Hủy &amp; quay lại danh sách</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 3: CÀI ĐẶT TÀI KHOẢN & ĐỒNG BỘ GITHUB -->
+      <div id="pane-settings" class="glass-panel admin-panel-box admin-tab-pane is-hidden">
+        <h2 style="font-size:1.2rem;margin-bottom:14px">Cài đặt Admin &amp; Tự động đồng bộ GitHub</h2>
+        <div class="info-banner">
+          Tùy chọn đồng bộ GitHub giúp bạn bấm <strong>Đồng bộ GitHub</strong> để tự động ghi file <span class="code-inline">data/apps.json</span> vào kho mã nguồn mà không cần tải/up thủ công. Token chỉ được lưu trên trình duyệt của riêng bạn (<span class="code-inline">localStorage</span>).
+        </div>
+
+        <form id="settings-form">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="set-username">Tài khoản Admin (trên trình duyệt này)</label>
+              <input type="text" id="set-username" class="input-glass" required>
+            </div>
+            <div class="form-group">
+              <label for="set-password">Mật khẩu Admin (trên trình duyệt này)</label>
+              <input type="text" id="set-password" class="input-glass" required>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="set-gh-repo">GitHub Repo (user/repo)</label>
+              <input type="text" id="set-gh-repo" class="input-glass" placeholder="vd: myname/kho-app-android">
+            </div>
+            <div class="form-group">
+              <label for="set-gh-branch">Nhánh (Branch)</label>
+              <input type="text" id="set-gh-branch" class="input-glass" value="main">
+            </div>
+            <div class="form-group">
+              <label for="set-gh-path">Đường dẫn file JSON</label>
+              <input type="text" id="set-gh-path" class="input-glass" value="data/apps.json">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="set-gh-token">GitHub Personal Access Token (Fine-grained, quyền Contents: Read &amp; Write)</label>
+            <input type="password" id="set-gh-token" class="input-glass" placeholder="github_pat_...">
+            <div class="form-hint">Chỉ dùng riêng cho máy của bạn. Không bao giờ gửi Token cho người khác hoặc dán vào code công khai.</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="margin-top:8px">Lưu cài đặt</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/admin.js"></script>
+</body>
+</html>
