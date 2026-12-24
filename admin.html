@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản trị API — FrostKey Server</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="bg-orbs">
+    <div class="orb orb-blue"></div>
+    <div class="orb orb-violet"></div>
+    <div class="orb orb-mint"></div>
+  </div>
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="page-wrap">
+    <header class="topbar">
+      <div class="topbar-inner glass">
+        <a href="index.html" class="brand">
+          <div class="brand-icon">A</div>
+          <div>
+            <div class="brand-name">Admin Panel</div>
+            <div class="status-dot">Cấu hình ServerKey</div>
+          </div>
+        </a>
+        <nav class="nav-links">
+          <a href="index.html" class="nav-link">Lấy Key</a>
+          <a href="check.html" class="nav-link">Kiểm tra Key</a>
+          <a href="admin.html" class="nav-link active">Cấu hình API</a>
+          <button id="btn-logout" type="button" class="btn btn-secondary" style="padding: 6px 14px; font-size: 12px;">Khóa lại</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container container-wide">
+      <section id="gate-card" class="card glass hidden" style="max-width: 480px; margin: 40px auto; text-align: center;">
+        <h2 style="margin-top: 0;">Nhập mã Admin để tiếp tục</h2>
+        <p style="font-size: 13px; color: var(--text-muted);">Mã mặc định: <code class="mono">ADMIN2026</code></p>
+        <form id="gate-form" class="stack">
+          <input id="gate-input" type="password" class="input mono" placeholder="Nhập mã Admin...">
+          <button class="btn btn-primary btn-full" type="submit">Mở khóa Admin Panel</button>
+        </form>
+      </section>
+
+      <div id="admin-content" class="hidden">
+        <section class="card glass stack">
+          <div class="row" style="justify-content: space-between;">
+            <h2 style="margin: 0; font-size: 18px;">Cài đặt chung &amp; Callback</h2>
+            <div class="row">
+              <button id="btn-export-php" type="button" class="btn btn-secondary">Tải config.php mẫu</button>
+              <button id="btn-save-all" type="button" class="btn btn-primary">Lưu cấu hình</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Tên ứng dụng</label>
+              <input id="s-appname" class="input" type="text">
+            </div>
+            <div>
+              <label class="field-label">Tiền tố Key (Prefix)</label>
+              <input id="s-prefix" class="input mono" type="text">
+            </div>
+            <div>
+              <label class="field-label">Thời hạn Key (giờ)</label>
+              <input id="s-hours" class="input" type="number" min="1">
+            </div>
+            <div>
+              <label class="field-label">Mã mở khóa Admin</label>
+              <input id="s-admincode" class="input mono" type="text">
+            </div>
+            <div>
+              <label class="field-label">URL Backend bắt đầu (start.php)</label>
+              <input id="s-starturl" class="input mono" type="text">
+            </div>
+            <div>
+              <label class="field-label">URL Callback nhận Key</label>
+              <input id="s-cburl" class="input mono" type="text">
+            </div>
+          </div>
+        </section>
+
+        <section class="card glass stack">
+          <h2 style="margin: 0; font-size: 18px;">API các cổng vượt link (Link4M, LayMa, YeuMoney)</h2>
+          <div id="admin-providers-list" class="grid-2"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/snow.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    const state = ServerKeyApp.load();
+
+    function checkAuth() {
+      const ok = sessionStorage.getItem('sk_admin_ok') === '1';
+      document.getElementById('gate-card').classList.toggle('hidden', ok);
+      document.getElementById('admin-content').classList.toggle('hidden', !ok);
+      if (ok) renderAdmin();
+    }
+
+    function renderAdmin() {
+      document.getElementById('s-appname').value = state.appName;
+      document.getElementById('s-prefix').value = state.prefix;
+      document.getElementById('s-hours').value = state.expiryHours;
+      document.getElementById('s-admincode').value = state.adminCode;
+      document.getElementById('s-starturl').value = state.backendStartUrl;
+      document.getElementById('s-cburl').value = state.callbackUrl;
+
+      const wrap = document.getElementById('admin-providers-list');
+      wrap.innerHTML = state.providers.map((p, idx) => `
+        <div class="glass-sub" style="padding: 16px; border-radius: 16px;">
+          <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+            <strong>${p.name}</strong>
+            <label style="font-size: 12px; display:flex; align-items:center; gap:6px;">
+              <input type="checkbox" data-enable="${idx}" ${p.enabled ? 'checked' : ''}> Bật
+            </label>
+          </div>
+          <div class="stack">
+            <div>
+              <label class="field-label">API Key / Token</label>
+              <input class="input mono" data-key="${idx}" type="text" value="${p.apiKey || ''}" placeholder="Dán API token...">
+            </div>
+            <div>
+              <label class="field-label">Endpoint API</label>
+              <input class="input mono" data-ep="${idx}" type="text" value="${p.endpoint}">
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('gate-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (document.getElementById('gate-input').value.trim() === (state.adminCode || 'ADMIN2026')) {
+        sessionStorage.setItem('sk_admin_ok', '1');
+        checkAuth();
+      } else {
+        ServerKeyApp.toast('Sai mã Admin!');
+      }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      sessionStorage.removeItem('sk_admin_ok');
+      window.location.href = 'index.html';
+    });
+
+    document.getElementById('btn-save-all').addEventListener('click', () => {
+      state.appName = document.getElementById('s-appname').value.trim() || 'FrostKey Server';
+      state.prefix = document.getElementById('s-prefix').value.trim().toUpperCase() || 'FROST';
+      state.expiryHours = Number(document.getElementById('s-hours').value) || 24;
+      state.adminCode = document.getElementById('s-admincode').value.trim() || 'ADMIN2026';
+      state.backendStartUrl = document.getElementById('s-starturl').value.trim() || 'backend/start.php';
+      state.callbackUrl = document.getElementById('s-cburl').value.trim() || 'backend/callback.php?verify={SESSION_TOKEN}';
+
+      state.providers.forEach((p, i) => {
+        p.enabled = document.querySelector(`[data-enable="${i}"]`).checked;
+        p.apiKey = document.querySelector(`[data-key="${i}"]`).value.trim();
+        p.endpoint = document.querySelector(`[data-ep="${i}"]`).value.trim();
+      });
+      ServerKeyApp.save(state);
+      ServerKeyApp.toast('Đã lưu cấu hình Admin!');
+    });
+
+    document.getElementById('btn-export-php').addEventListener('click', () => {
+      const lines = state.providers.map(p => `        '${p.id}' => [
+            'name' => '${p.name}',
+            'api_key' => '${p.apiKey || 'DAN_API_KEY_VAO_DAY'}',
+            'endpoint' => '${p.endpoint}',
+            'json_field' => '${p.jsonField || 'shortenedUrl'}',
+        ],`).join('
+');
+      const php = `<?php
+return [
+    'app_name' => '${state.appName}',
+    'key_prefix' => '${state.prefix}',
+    'expiry_hours' => ${state.expiryHours},
+    'session_ttl' => 1800,
+    'base_url' => '',
+    'providers' => [
+${lines}
+    ],
+    'sessions_file' => __DIR__ . '/sessions.json',
+    'keys_file' => __DIR__ . '/keys.json',
+];
+`;
+      const blob = new Blob([php], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'config.php';
+      a.click();
+      ServerKeyApp.toast('Đã tải config.php!');
+    });
+
+    checkAuth();
+  </script>
+</body>
+</html>
