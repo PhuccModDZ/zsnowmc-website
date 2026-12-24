@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kho Ứng Dụng — DroidGlass</title>
+  <meta name="description" content="Danh sách đầy đủ các file APK và ứng dụng Android, hỗ trợ tìm kiếm và lọc theo danh mục.">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body data-page="apps">
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Kho ứng dụng &amp; file Android</h2>
+          <p id="catalog-count">Đang tải dữ liệu...</p>
+        </div>
+      </div>
+
+      <!-- Thanh tìm kiếm & sắp xếp -->
+      <div class="glass-panel catalog-toolbar">
+        <input type="text" id="catalog-search" class="input-glass" placeholder="Nhập tên ứng dụng, từ khóa hoặc danh mục...">
+        <select id="catalog-sort" class="select-glass" style="min-width:190px">
+          <option value="latest">Sắp xếp: Mới cập nhật</option>
+          <option value="popular">Sắp xếp: Tải nhiều nhất</option>
+          <option value="name">Sắp xếp: Tên A → Z</option>
+        </select>
+      </div>
+
+      <!-- Bộ lọc danh mục (tự sinh từ config.js & apps.json) -->
+      <div class="filter-chips" id="category-filters"></div>
+
+      <!-- Lưới hiển thị toàn bộ ứng dụng -->
+      <div class="apps-grid" id="catalog-grid"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/app-pages.js"></script>
+</body>
+</html>

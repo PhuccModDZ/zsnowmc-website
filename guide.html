@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hướng dẫn — DroidGlass</title>
+  <meta name="description" content="Hướng dẫn cài đặt file APK an toàn trên Android và cách đưa website lên GitHub + Vercel.">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body data-page="guide">
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Hướng dẫn cài APK trên Android</h2>
+          <p>Dành cho người dùng khi tải file từ website này</p>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <article class="glass-panel guide-card">
+          <div class="guide-step-num">01</div>
+          <h3>Tải file APK hoặc file nén</h3>
+          <p>Bấm nút <strong>Tải APK</strong> ở trang chủ hoặc trang chi tiết. Nếu file ở dạng <span class="code-inline">.zip</span> hoặc <span class="code-inline">.xapk</span>, hãy tải thêm ứng dụng <strong>ZArchiver</strong> để giải nén hoặc cài đặt.</p>
+        </article>
+
+        <article class="glass-panel guide-card">
+          <div class="guide-step-num">02</div>
+          <h3>Cho phép cài từ nguồn không xác định</h3>
+          <p>Khi mở file APK lần đầu, Android sẽ hỏi quyền cài đặt. Chọn <strong>Cài đặt → Cho phép từ nguồn này</strong> cho trình duyệt hoặc trình quản lý file bạn đang dùng.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Hướng dẫn đưa web lên GitHub &amp; Vercel (Dành cho Admin)</h2>
+          <p>Chỉ mất khoảng 3 phút, hoàn toàn miễn phí</p>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <article class="glass-panel guide-card">
+          <div class="guide-step-num">01</div>
+          <h3>Tạo kho lưu trữ (Repository) trên GitHub</h3>
+          <ol>
+            <li>Đăng nhập GitHub → bấm nút <strong>New repository</strong>.</li>
+            <li>Đặt tên repo (ví dụ: <span class="code-inline">kho-app-android</span>), chọn chế độ <strong>Public</strong> rồi bấm <strong>Create repository</strong>.</li>
+            <li>Chọn <strong>uploading an existing file</strong> và kéo toàn bộ thư mục mã nguồn (gồm <span class="code-inline">index.html</span>, <span class="code-inline">css/</span>, <span class="code-inline">js/</span>, <span class="code-inline">data/</span>, <span class="code-inline">vercel.json</span>) lên → bấm <strong>Commit changes</strong>.</li>
+          </ol>
+        </article>
+
+        <article class="glass-panel guide-card">
+          <div class="guide-step-num">02</div>
+          <h3>Kết nối với Vercel để nhận tên miền .vercel.app</h3>
+          <ol>
+            <li>Truy cập <span class="code-inline">vercel.com</span> và đăng nhập bằng tài khoản GitHub.</li>
+            <li>Bấm <strong>Add New… → Project</strong> → chọn repo <span class="code-inline">kho-app-android</span>.</li>
+            <li>Giữ nguyên <strong>Framework Preset: Other</strong>, không cần lệnh build → bấm <strong>Deploy</strong>.</li>
+            <li>Sau khoảng 10 giây, web của bạn sẽ hoạt động ngay tại <span class="code-inline">https://ten-du-an.vercel.app</span>!</li>
+          </ol>
+        </article>
+
+        <article class="glass-panel guide-card">
+          <div class="guide-step-num">03</div>
+          <h3>Đăng nhập &amp; đổi tài khoản Admin</h3>
+          <p>Mở trang <strong>Admin</strong> ở thanh Dock bên dưới. Tài khoản mặc định được đặt trong file <span class="code-inline">js/config.js</span>:</p>
+          <ul>
+            <li>Tài khoản: <span class="code-inline">admin</span></li>
+            <li>Mật khẩu: <span class="code-inline">ADMIN2026</span></li>
+          </ul>
+          <p style="margin-top:8px">Bạn nên sửa trực tiếp trong <span class="code-inline">js/config.js</span> trước khi đẩy lên GitHub để tài khoản mới áp dụng vĩnh viễn.</p>
+        </article>
+
+        <article class="glass-panel guide-card">
+          <div class="guide-step-num">04</div>
+          <h3>Cách đăng file APK để MỌI NGƯỜI đều thấy</h3>
+          <p>Vì Vercel là hosting tĩnh, bạn nên up file APK lớn lên <strong>Google Drive</strong>, <strong>GitHub Releases</strong>, <strong>MediaFire</strong> hoặc <strong>Pixeldrain</strong> rồi dán link vào Admin Panel. Sau đó chọn 1 trong 2 cách để lưu công khai:</p>
+          <ul>
+            <li><strong>Cách 1 (dễ nhất):</strong> Bấm <strong>Xuất apps.json</strong> → thay thế file <span class="code-inline">data/apps.json</span> trên GitHub.</li>
+            <li><strong>Cách 2 (tự động):</strong> Điền <em>GitHub Repo</em> và <em>Token</em> trong tab <strong>Cài đặt</strong> của Admin rồi bấm <strong>Đồng bộ GitHub</strong>.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/ui.js"></script>
+  <script>
+    // Khởi tạo nền Aurora, header, footer và thanh Dock lơ lửng cho trang Hướng dẫn
+    window.UI.initShell("guide");
+  </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DroidGlass — Kho Ứng Dụng & File Android Chọn Lọc</title>
+  <meta name="description" content="Trang web chia sẻ file APK, công cụ và ứng dụng Android hữu ích với giao diện kính mờ và thanh dock lơ lửng.">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <!-- Font hỗ trợ tiếng Việt đẹp mắt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body data-page="home">
+  <!-- Header tự động được tạo bởi js/ui.js -->
+  <div id="site-header"></div>
+
+  <main class="container">
+    <!-- KHU VỰC GIỚI THIỆU (HERO) -->
+    <section class="hero">
+      <div class="glass-panel hero-card">
+        <div class="hero-eyebrow">✨ Giao diện Blur Glass · An toàn · Chọn lọc</div>
+        <h1>Chia sẻ ứng dụng &amp; file Android chất lượng cao</h1>
+        <p id="hero-subtitle">Tổng hợp các file APK, công cụ tiện ích và preset hữu ích cho Android — được kiểm duyệt và đăng tải trực tiếp bởi Admin.</p>
+
+        <!-- Thanh tìm kiếm nhanh: chuyển thẳng sang apps.html?q=... -->
+        <form class="search-bar" id="home-search-form">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input type="text" id="home-search-input" placeholder="Tìm ứng dụng, file APK, công cụ (ví dụ: ZArchiver, GCam)..." autocomplete="off">
+          <button type="submit" class="btn btn-primary btn-sm">Tìm kiếm</button>
+        </form>
+
+        <!-- Thống kê nhanh tự động tính từ data/apps.json -->
+        <div class="stats-row">
+          <div class="stat-chip">Ứng dụng &amp; file: <strong id="stat-apps">0</strong></div>
+          <div class="stat-chip">Danh mục: <strong id="stat-cats">0</strong></div>
+          <div class="stat-chip">Tổng lượt tải: <strong id="stat-dls">0</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ỨNG DỤNG NỔI BẬT -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Ứng dụng nổi bật</h2>
+          <p>Những file và công cụ Android được Admin khuyên dùng nhất</p>
+        </div>
+        <a href="./apps.html" class="btn btn-glass btn-sm">Xem tất cả →</a>
+      </div>
+      <div class="apps-grid" id="featured-grid"></div>
+    </section>
+
+    <!-- MỚI CẬP NHẬT -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Mới cập nhật gần đây</h2>
+          <p>Các phiên bản mới nhất vừa được đưa lên kho</p>
+        </div>
+      </div>
+      <div class="apps-grid" id="latest-grid"></div>
+    </section>
+  </main>
+
+  <!-- Footer & Thanh Dock lơ lửng tự động gắn bởi js/ui.js -->
+  <div id="site-footer"></div>
+
+  <!-- Nạp script theo đúng thứ tự: config -> storage -> ui -> app-pages -->
+  <script src="./js/config.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/app-pages.js"></script>
+</body>
+</html>
